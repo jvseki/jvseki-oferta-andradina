@@ -1,7 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/Button";
+import { SiteIntro } from "@/components/fx/SiteIntro";
+import { ChromeJ } from "@/components/hero/ChromeJ";
 import { CapabilityCard } from "@/components/CapabilityCard";
 import { FeaturedGame } from "@/components/game/FeaturedGame";
 import { HeroBackdrop } from "@/components/fx/HeroBackdrop";
@@ -25,27 +26,24 @@ import { waLink, waMessages } from "@/lib/site";
 const HeroScene = dynamic(() => import("@/components/hero/HeroScene").then((m) => m.HeroScene), {
   ssr: false,
   loading: () => (
-    <Image
-      src="/brand/logo-chrome.jpg"
-      alt=""
-      width={460}
-      height={460}
-      priority
-      className="h-full w-full object-contain"
-    />
+    <div className="flex h-full w-full items-center justify-center p-[8%]">
+      <ChromeJ id="hero-j-loading" className="chrome-j--float" />
+    </div>
   ),
 });
 
 export default function HomePage() {
   return (
     <>
+      <SiteIntro />
+
       {/* 01 · HERO — fundo #050506 com grid de pontos que acende em volta
           do ponteiro, headline entrando palavra por palavra, J cromado em
           WebGL à direita. */}
       <section className="relative -mt-[72px] overflow-hidden pt-[72px]">
         <HeroBackdrop />
         <div className="wrap relative grid gap-10 py-14 md:min-h-[calc(100svh-72px)] md:grid-cols-2 md:items-center md:gap-12 md:py-24">
-          <div>
+          <div className="hero-copy">
             <Reveal transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
               {/* Chamada pro jogo logo no topo — o "Atendimento remoto ·
                   Brasil" que ficava aqui continua no botão do header. */}

@@ -7,6 +7,8 @@ import { useScroll, useMotionValueEvent } from "framer-motion";
 import { usePointerRig } from "@/lib/usePointerRig";
 import { useRipplePointers } from "@/lib/useRipplePointers";
 import { useInView } from "@/lib/useInView";
+import { ChromeJ } from "./ChromeJ";
+import "@/styles/intro.css";
 import { PointerRig } from "./PointerRig";
 import { RippleBackdrop } from "./RippleBackdrop";
 
@@ -28,12 +30,12 @@ function detectCapable(): boolean {
  * hardwareConcurrency só existe no navegador) — depois de montar, se a
  * máquina aguentar, troca pro <Canvas> de verdade. Isso evita qualquer
  * mismatch de hidratação e, de quebra, já cobre o fallback exigido pra
- * hardware fraco: em vez de imagem estática, o loop .webm do Remotion
- * (public/video/logo-loop.webm) — mesmo J, girando sozinho, sem depender
- * de WebGL nenhum.
+ * hardware fraco: o J em SVG, transparente e flutuando, sem depender de
+ * WebGL nenhum.
  */
 export function HeroScene() {
   const [capable, setCapable] = useState(false);
+  const [canvasReady, setCanvasReady] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const { pointerState, handlers } = usePointerRig();
   const { points: ripplePoints, handlers: rippleHandlers } = useRipplePointers();
@@ -121,7 +123,7 @@ export function HeroScene() {
       {capable ? (
         <Canvas
           dpr={[1, 2]}
-          frameloop={inView ? "demand" : "never"}
+          frameloop={!inView ? "never" : reduceMotion ? "demand" : "always"}
           camera={{ position: [0, 0, 8], fov: 32 }}
           gl={{ antialias: true, alpha: true }}
           onCreated={(state: RootState) => {
@@ -130,6 +132,7 @@ export function HeroScene() {
             // sem isto o canvas fica vazio (limpo, alpha 0) até o
             // primeiro pointermove.
             state.invalidate();
+            setCanvasReady(true);
           }}
         >
           {/* <Environment preset="studio"> media ~8s de JS no Lighthouse
@@ -153,21 +156,12 @@ export function HeroScene() {
             <PointerRig pointerState={pointerState} reduceMotion={reduceMotion} scrollYProgress={scrollYProgress} />
           </Suspense>
         </Canvas>
-      ) : reduceMotion ? (
-        // Sem WebGL e com reduced-motion: nem o vídeo autoplay entra —
-        // fica só a imagem parada, igual ao resto do site nesse modo.
-        <img src="/brand/logo-chrome.jpg" alt="" className="h-full w-full object-contain" />
-      ) : (
-        <video
-          src="/video/logo-loop.webm"
-          poster="/brand/logo-chrome.jpg"
-          className="h-full w-full object-contain"
-          autoPlay
-          loop
-          muted
-          playsInline
-        />
-      )}
+      ) : null}
+      {!canvasReady ? (
+        <div className="absolute inset-0 flex items-center justify-center p-[8%]">
+          <ChromeJ id="hero-j" className="chrome-j--float" />
+        </div>
+      ) : null}
     </div>
   );
 }

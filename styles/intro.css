@@ -1,0 +1,224 @@
+/* Abertura da home + J em SVG. O estado vem de html[data-intro]:
+   on → reveal (painéis abrindo, hero já entra) → off. */
+
+.chrome-j {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.chrome-j__line {
+  opacity: 0;
+}
+.chrome-j__shine {
+  animation: chrome-j-shine 4.8s var(--ease-standard) infinite;
+}
+.chrome-j--float {
+  animation: chrome-j-float 5.5s ease-in-out infinite;
+  filter: drop-shadow(0 22px 34px rgba(255, 255, 255, 0.07));
+}
+@keyframes chrome-j-shine {
+  0%,
+  45% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(230px);
+  }
+}
+@keyframes chrome-j-float {
+  0%,
+  100% {
+    transform: translateY(-1.5%) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(1.5%) rotate(1.2deg);
+  }
+}
+
+.jv-intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  overflow: hidden;
+  cursor: default;
+}
+html[data-intro="on"],
+html[data-intro="on"] body {
+  overflow: hidden;
+}
+html[data-intro="on"] .jv-intro,
+html[data-intro="reveal"] .jv-intro,
+html[data-intro="skip"] .jv-intro {
+  display: block;
+}
+html[data-intro="reveal"] .jv-intro {
+  pointer-events: none;
+}
+html[data-intro="skip"] .jv-intro {
+  animation: jv-intro-fade 0.26s ease forwards;
+  pointer-events: none;
+}
+
+.jv-intro__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: var(--bg-void);
+  animation: 0.95s cubic-bezier(0.87, 0, 0.13, 1) 1.95s forwards;
+}
+.jv-intro__panel--top {
+  top: 0;
+  border-bottom: 1px solid rgba(245, 245, 247, 0.16);
+  animation-name: jv-intro-up;
+}
+.jv-intro__panel--bottom {
+  bottom: 0;
+  animation-name: jv-intro-down;
+  animation-delay: 2.01s;
+}
+
+.jv-intro__stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.5rem, 4vh, 2.5rem);
+  animation: jv-intro-stage 0.5s cubic-bezier(0.7, 0, 0.84, 0) 1.72s forwards;
+}
+.jv-intro__j {
+  width: auto;
+  height: clamp(190px, 38vh, 340px);
+}
+.jv-intro__j .chrome-j__line {
+  opacity: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: jv-intro-draw 1.05s cubic-bezier(0.65, 0, 0.35, 1) 0.08s forwards;
+}
+.jv-intro__j .chrome-j__fill {
+  opacity: 0;
+  animation: jv-intro-show 0.42s ease 0.92s forwards;
+}
+.jv-intro__j .chrome-j__shine {
+  animation: jv-intro-sweep 0.72s cubic-bezier(0.45, 0, 0.2, 1) 1.14s both;
+}
+
+.jv-intro__meta {
+  width: min(320px, 76vw);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+.jv-intro__steps {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+.jv-intro__steps li {
+  opacity: 0.18;
+  animation: jv-intro-show 0.2s ease forwards;
+}
+.jv-intro__steps li:nth-child(1) {
+  animation-delay: 0.2s;
+}
+.jv-intro__steps li:nth-child(2) {
+  animation-delay: 0.58s;
+}
+.jv-intro__steps li:nth-child(3) {
+  animation-delay: 0.96s;
+}
+.jv-intro__steps li:nth-child(4) {
+  animation-delay: 1.34s;
+}
+.jv-intro__bar {
+  height: 1px;
+  margin-top: 0.7rem;
+  background: var(--stroke);
+  overflow: hidden;
+}
+.jv-intro__bar span {
+  display: block;
+  height: 100%;
+  background: var(--chrome);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: jv-intro-bar 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.1s forwards;
+}
+.jv-intro__brand {
+  margin-top: 0.85rem;
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.42em;
+  color: var(--text);
+  opacity: 0;
+  animation: jv-intro-show 0.4s ease 1.2s forwards;
+}
+.jv-intro__brand span {
+  color: var(--text-mute);
+}
+
+/* O texto do hero espera atrás dos painéis e entra quando eles abrem. */
+.hero-copy {
+  transition: opacity 0.85s var(--ease-standard), transform 1s var(--ease-standard);
+}
+html[data-intro="on"] .hero-copy {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+@keyframes jv-intro-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes jv-intro-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes jv-intro-sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(230px);
+  }
+}
+@keyframes jv-intro-bar {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes jv-intro-stage {
+  to {
+    opacity: 0;
+    transform: scale(1.09);
+  }
+}
+@keyframes jv-intro-up {
+  to {
+    transform: translateY(-101%);
+  }
+}
+@keyframes jv-intro-down {
+  to {
+    transform: translateY(101%);
+  }
+}
+@keyframes jv-intro-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome-j__shine,
+  .chrome-j--float {
+    animation: none;
+  }
+}

@@ -63,10 +63,13 @@ const bgFragment = /* glsl */ `
   varying vec2 vUv;
   void main() {
     float h = texture2D(uRipple, vUv).r;
-    vec3 base = vec3(0.02, 0.02, 0.024);
     vec3 glow = vec3(0.5, 0.52, 0.58);
-    float amt = clamp(h * 1.6, 0.0, 1.0);
-    gl_FragColor = vec4(base + glow * amt, 1.0);
+    // Transparente em repouso: um fundo opaco aqui era o "quadrado" atrás
+    // do J. As bordas somem pra onda nunca desenhar o limite do canvas.
+    float edge = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x)
+      * smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
+    float amt = clamp(h * 1.6, 0.0, 1.0) * edge;
+    gl_FragColor = vec4(glow, amt * 0.55);
   }
 `;
 
@@ -86,6 +89,7 @@ type RippleBackdropProps = {
 export function RippleBackdrop({ points, reduceMotion }: RippleBackdropProps) {
   const { gl } = useThree();
   const invalidate = useThree((s) => s.invalidate);
+  const size = useThree((s) => s.size);
   const flip = useRef(false);
   // Só começa a rodar no primeiro toque real — nada de simular os
   // primeiros SETTLE_MS de todo carregamento de página à toa. Isso
@@ -129,6 +133,8 @@ export function RippleBackdrop({ points, reduceMotion }: RippleBackdropProps) {
         vertexShader: bgVertex,
         fragmentShader: bgFragment,
         uniforms: { uRipple: { value: sim.rtA.texture } },
+        transparent: true,
+        depthWrite: false,
       }),
     [sim]
   );
@@ -165,8 +171,11 @@ export function RippleBackdrop({ points, reduceMotion }: RippleBackdropProps) {
     invalidate();
   });
 
+  // Plano do tamanho exato do que a câmera vê: o UV do ponteiro bate com a tela.
+  const planeH = 2 * 14 * Math.tan((32 * Math.PI) / 360);
+
   return (
-    <mesh position={[0, 0, -6]} scale={[40, 40, 1]} renderOrder={-1}>
+    <mesh position={[0, 0, -6]} scale={[planeH * (size.width / Math.max(size.height, 1)), planeH, 1]} renderOrder={-1}>
       <planeGeometry args={[1, 1]} />
       <primitive object={bgMaterial} attach="material" />
     </mesh>

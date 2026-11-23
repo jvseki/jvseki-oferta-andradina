@@ -7,6 +7,8 @@ export type PointerRigState = {
   ny: number; // -1..1
   isTouch: boolean;
   dragging: boolean;
+  /** Toques/cliques ainda não consumidos: cada um dá um impulso de giro no J. */
+  kicks: number;
 };
 
 /**
@@ -18,7 +20,7 @@ export type PointerRigState = {
  * solta e o Rig faz a rotação voltar sozinha ao repouso.
  */
 export function usePointerRig() {
-  const state = useRef<PointerRigState>({ nx: 0, ny: 0, isTouch: false, dragging: false });
+  const state = useRef<PointerRigState>({ nx: 0, ny: 0, isTouch: false, dragging: false, kicks: 0 });
 
   function toNormalized(e: ReactPointerEvent) {
     const el = e.currentTarget as HTMLElement;
@@ -40,6 +42,7 @@ export function usePointerRig() {
     onPointerDown(e: ReactPointerEvent) {
       const touch = e.pointerType === "touch";
       state.current.isTouch = touch;
+      state.current.kicks += 1;
       if (touch) {
         state.current.dragging = true;
         const { nx, ny } = toNormalized(e);
